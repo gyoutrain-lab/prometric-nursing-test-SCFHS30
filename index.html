@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometric Practice Test</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f9f9f9; padding:20px; }
+.container { max-width:720px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 15px rgba(0,0,0,.1);}
+h1{text-align:center;}
+.question{font-weight:bold;margin-bottom:15px;}
+.options button{width:100%;padding:10px;margin:6px 0;text-align:left;border-radius:5px;border:1px solid #ccc;background:#f0f0f0;cursor:pointer;}
+.options button:hover{background:#e0e0e0;}
+.feedback{margin-top:10px;font-weight:bold;}
+.next-btn,.start-btn{margin-top:20px;padding:10px 20px;border:none;border-radius:5px;background:#007bff;color:#fff;cursor:pointer;}
+input{width:100%;padding:10px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Prometric Practice Test</h1>
+
+<div id="nameScreen">
+<label>Enter Your Name:</label>
+<input id="takerName" placeholder="Your Name">
+<button class="start-btn" id="startBtn">Start Test</button>
+</div>
+
+<div id="quiz" style="display:none;">
+<div id="question" class="question"></div>
+<div id="options" class="options"></div>
+<div id="feedback" class="feedback"></div>
+<button id="nextBtn" class="next-btn">Next</button>
+</div>
+
+<div id="result" style="display:none;">
+<h2>Test Result</h2>
+<p>Name: <span id="displayName"></span></p>
+<p>Score: <span id="score"></span> / <span id="total"></span></p>
+</div>
+</div>
+
+<script>
+const questions = [
+{q:"Post-thyroidectomy patient reports tingling lips and fingers. BP stable. First action?",o:["Check calcium level","Administer opioid","Encourage fluids","Reassure patient"],a:0},
+{q:"Elderly with pneumonia becomes acutely confused at night. O2 sat 92%. Likely cause?",o:["Delirium","Stroke","Dementia","Medication allergy"],a:0},
+{q:"Client on heparin develops platelets drop from 220k to 90k. Priority?",o:["Stop heparin","Increase dose","Give aspirin","Observe trend"],a:0},
+{q:"Diabetic with vomiting, glucose 380, fruity breath. Next intervention?",o:["Start insulin infusion","Give oral glucose","Restrict fluids","Administer bicarbonate"],a:0},
+{q:"New colostomy appears dusky and cool. Meaning?",o:["Compromised perfusion","Normal healing","Mild infection","Expected edema"],a:0},
+{q:"Stroke patient aspirates thin liquids. Best diet order?",o:["Thickened fluids","Regular diet","Clear liquids","NPO indefinitely"],a:0},
+{q:"Post-op day 2 sudden dyspnea chest pain tachycardia. Suspect?",o:["Pulmonary embolism","Atelectasis","Pneumonia","Fluid overload"],a:0},
+{q:"Child with barking cough and stridor worsens when crying. Priority?",o:["Maintain calm","Deep suction","Oral fluids","Chest percussion"],a:0},
+{q:"Blood transfusion reaction with back pain and chills. First action?",o:["Stop transfusion","Slow infusion","Give antipyretic","Observe"],a:0},
+{q:"Pregnant 32 weeks painless vaginal bleeding. Diagnosis?",o:["Placenta previa","Placental abruption","Preterm labor","Uterine rupture"],a:0},
+
+{q:"Heart failure patient gains 2.5 kg in 48 hours. Best response?",o:["Assess fluid status","Reassure patient","Encourage activity","Delay evaluation"],a:0},
+{q:"Psychiatric patient pacing with clenched fists and loud voice. Priority?",o:["Ensure safety","Confront behavior","Offer PRN medication","Ignore behavior"],a:0},
+{q:"Burn patient day 1 urine output 15 mL/hr. Priority concern?",o:["Hypovolemia","Renal failure","Pain response","Normal finding"],a:0},
+{q:"Chest tube continuous bubbling in water seal chamber indicates?",o:["Air leak","Normal drainage","Tube obstruction","System failure"],a:0},
+{q:"RN asked to give IV push potassium. Correct response?",o:["Refuse and explain","Administer slowly","Dilute medication","Delegate task"],a:0},
+{q:"Liver failure patient confused with ammonia 140. Priority?",o:["Administer lactulose","Restrict protein","Provide sedation","Observe"],a:0},
+{q:"Post-spinal anesthesia headache relieved lying flat. Best action?",o:["Encourage fluids","Give morphine","Elevate head","Apply oxygen"],a:0},
+{q:"Infant sunken fontanel dry mucosa. Interpretation?",o:["Dehydration","Overfeeding","Hydrocephalus","Infection"],a:0},
+{q:"Septic patient BP 82/50 after fluids. Next step?",o:["Start vasopressor","Repeat labs","Insert Foley","Lower HOB"],a:0},
+{q:"Dialysis patient muscle cramps during treatment. Cause?",o:["Rapid fluid shift","Infection","Hyperkalemia","Access failure"],a:0},
+
+{q:"ABG pH 7.24 PaCO2 64. Interpretation?",o:["Respiratory acidosis","Metabolic acidosis","Respiratory alkalosis","Metabolic alkalosis"],a:0},
+{q:"Sodium 116 with confusion. Priority?",o:["Hypertonic saline","Fluid restriction","Oral sodium","Observation"],a:0},
+{q:"Potassium 6.6 with peaked T waves. First intervention?",o:["Calcium gluconate","IV fluids","Loop diuretic","Oral binder"],a:0},
+{q:"Corrected calcium 6.9 with tetany. Meaning?",o:["Hypocalcemia","Hyperkalemia","Fluid overload","Normal"],a:0},
+{q:"INR 7.2 no bleeding. Action?",o:["Hold warfarin","Give plasma","IV vitamin K","Continue dose"],a:0},
+{q:"Platelets 30,000 before surgery. Priority?",o:["Delay procedure","Proceed cautiously","Apply pressure","Document"],a:0},
+{q:"Blood glucose 40 with diaphoresis. First step?",o:["IV dextrose","IM insulin","Oral snack","Repeat test"],a:0},
+{q:"ABG pH 7.47 PaCO2 32 after anxiety. Interpretation?",o:["Respiratory alkalosis","Metabolic alkalosis","Respiratory acidosis","Metabolic acidosis"],a:0},
+{q:"Creatinine 5.1 with low urine output. Priority?",o:["Assess renal perfusion","Encourage fluids","Document output","High protein diet"],a:0},
+{q:"WBC 25,000 with hypotension. Best action?",o:["Initiate sepsis protocol","Give antipyretic","Observe","Repeat CBC"],a:0},
+
+{q:"Postpartum heavy bleeding boggy uterus. First action?",o:["Uterine massage","Oxytocin infusion","IV fluids","Notify provider"],a:0},
+{q:"COPD patient on oxygen becomes somnolent RR 8. Cause?",o:["CO2 retention","Airway obstruction","Pulmonary edema","Medication reaction"],a:0},
+{q:"Asthma patient accessory muscle use PEFR dropping. Next step?",o:["Administer bronchodilator","Encourage breathing","Oxygen only","Chest X-ray"],a:0},
+{q:"Meningitis patient sudden hypotension rash. Suspect?",o:["Septic shock","Allergic reaction","Medication error","Hypoglycemia"],a:0},
+{q:"Post-op no urine 8 hours bladder flat. Priority?",o:["Assess renal perfusion","Insert catheter","Increase fluids","Document"],a:0},
+{q:"Sickle cell with chest pain fever. Concern?",o:["Acute chest syndrome","Pulmonary embolism","Heart failure","Pneumonia"],a:0},
+{q:"Lithium patient tremor diarrhea. Action?",o:["Check lithium level","Encourage salt","Reassure","Hold meal"],a:0},
+{q:"Trauma hypotension flat neck veins. Cause?",o:["Hypovolemia","Cardiac tamponade","Tension pneumothorax","Neurogenic shock"],a:0},
+{q:"Post-op hip foot pale cool. Priority?",o:["Assess circulation","Apply warming","Give analgesic","Encourage movement"],a:0},
+{q:"Cirrhosis patient confusion asterixis. Cause?",o:["Hepatic encephalopathy","Stroke","Alcohol withdrawal","Electrolyte imbalance"],a:0},
+
+{q:"Infant RSV RR 68 retractions. First action?",o:["Initiate oxygen","Give bronchodilator","Encourage feeding","Deep suction"],a:0},
+{q:"DKA potassium drops to 3.2 after insulin. Next?",o:["Replace potassium","Stop insulin","Restrict fluids","Monitor ECG"],a:0},
+{q:"Post-MI crackles pink frothy sputum. Suspect?",o:["Pulmonary edema","Cardiogenic shock","Pneumonia","Atelectasis"],a:0},
+{q:"Head injury projectile vomiting bradycardia. Indicates?",o:["Increased ICP","Pain response","Hypovolemia","Medication effect"],a:0},
+{q:"Which task appropriate for UAP?",o:["Ambulate stable patient","Assess pain","Teach insulin","Adjust oxygen"],a:0},
+{q:"Post-carotid endarterectomy neck swelling hoarseness. Priority?",o:["Maintain airway","Apply pressure","Give analgesic","Check BP"],a:0},
+{q:"Guillain-Barre difficulty swallowing. Nurse action?",o:["Assess respiratory status","Encourage intake","Reassure","Check BP"],a:0},
+{q:"MAOI patient eats aged cheese headache. Priority?",o:["Check blood pressure","Give antacid","Encourage fluids","Observe"],a:0},
+{q:"Child epiglottitis drooling sitting upright. Priority?",o:["Maintain position","Inspect throat","Insert airway","Give fluids"],a:0},
+{q:"Spinal cord injury flushing headache. Cause?",o:["Autonomic dysreflexia","Neurogenic shock","Sepsis","Pain response"],a:0}
+];
+
+
+// shuffle
+function shuffleQuestion(q){
+  const o=[...q.o];const c=o[q.a];
+  for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
+  return {...q,o,a:o.indexOf(c)};
+}
+
+let shuffled=questions.map(shuffleQuestion);
+let i=0,score=0,name="";
+
+function showQ(){
+  const q=shuffled[i];
+  question.innerText=`Q${i+1}. ${q.q}`;
+  options.innerHTML="";
+  q.o.forEach((t,x)=>{
+    const b=document.createElement("button");
+    b.innerText=String.fromCharCode(65+x)+". "+t;
+    b.onclick=()=>check(x);
+    options.appendChild(b);
+  });
+  feedback.innerText="";
+}
+
+function check(x){
+  const q=shuffled[i];
+  if(x===q.a){feedback.innerText="Correct";feedback.style.color="green";score++;}
+  else{feedback.innerText="Wrong. Correct: "+q.o[q.a];feedback.style.color="red";}
+  nextBtn.style.display="block";
+}
+
+nextBtn.onclick=()=>{
+  i++;
+  if(i<shuffled.length){showQ();nextBtn.style.display="none";}
+  else{
+    quiz.style.display="none";
+    result.style.display="block";
+    displayName.innerText=name;
+    scoreSpan.innerText=score;
+    total.innerText=shuffled.length;
+  }
+};
+
+startBtn.onclick=()=>{
+  if(!takerName.value.trim()) return alert("Enter name");
+  name=takerName.value;
+  nameScreen.style.display="none";
+  quiz.style.display="block";
+  nextBtn.style.display="none";
+  showQ();
+};
+</script>
+</body>
+</html>
